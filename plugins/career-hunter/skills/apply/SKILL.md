@@ -18,9 +18,11 @@ Read from the working folder; if any is missing, stop and route the user to
 - `career-profile.md` — single source of truth for every answer. Re-read every
   run; the owner edits it by hand.
 - `career-hunter-state/config.json` — spreadsheet ID, resume path,
-  **submission_mode** (`auto` = submit without per-form confirmation;
-  `review` = fill everything, then stop and let the user review and click
-  Submit themselves), daily cap, per-company cap, allowed days, SSO permission.
+  **resume_tailoring_mode** (`off` / `top-picks` / `all` — see
+  `references/resume-tailoring.md`), **submission_mode** (`auto` = submit
+  without per-form confirmation; `review` = fill everything, then stop and let
+  the user review and click Submit themselves), daily cap, per-company cap,
+  allowed days, SSO permission.
 - `career-hunter-state/seen_jobs.json` — dedupe memory. Schema:
 
 ```json
@@ -124,12 +126,16 @@ For each selected role, follow `references/ats-playbook.md` (per-ATS mechanics,
 resume upload limitations, email verification codes, iframe gotchas). In brief:
 
 1. Prefer the company's own ATS posting over LinkedIn/Indeed quick-apply.
-2. Fill contact/identity from the profile; upload the resume (see playbook for
-   what to do when upload is blocked); answer screening questions per profile.
-3. Cover letter: text field → write 3–4 tailored sentences from resume facts +
+2. **Resume:** if `resume_tailoring_mode` is `top-picks` or `all` and this role
+   qualifies (see `references/resume-tailoring.md`), generate a tailored resume
+   for this specific JD and use it. Otherwise pick the best-fit stored variant
+   per the playbook's variant-selection step. Either way, upload/select it (see
+   playbook / tailoring doc for what to do when upload is blocked).
+3. Fill contact/identity from the profile; answer screening questions per profile.
+4. Cover letter: text field → write 3–4 tailored sentences from resume facts +
    the JD; file-upload-only → flag for manual apply.
-4. Guardrail 5 verification, then submit (`auto`) or hand off (`review`).
-5. A form that errors repeatedly or dead-ends → mark `failed`, move on. Never
+5. Guardrail 5 verification, then submit (`auto`) or hand off (`review`).
+6. A form that errors repeatedly or dead-ends → mark `failed`, move on. Never
    brute-force a live form.
 
 ### 6. Log to the tracker
@@ -140,6 +146,11 @@ by column NAME (the owner may have edited the schema). Values per the schema in
 `../setup/references/tracker-schema.md`: Source `LinkedIn`/`Indeed`/`Direct`,
 Applied Date + Last Activity = today (`Jul 1, 2026` format), Stage `Applied`,
 Status `Applied`, Notes `Auto-applied by Claude <date> — <one-line fit rationale>`.
+If a tailored resume was generated for this application, also fill the
+**Additional** column with `Resume: <Company>/<Job Title>/<filename>` (the path
+from `references/resume-tailoring.md`); if only a stored variant was used, put
+`Resume: <variant filename>` there instead (omit entirely if the profile has
+only one resume and no tailoring occurred — nothing to disambiguate).
 Verify each row with a screenshot; if the write fails, still record the
 application in `seen_jobs.json` (it WAS submitted) and lead the summary with the
 unlogged rows.

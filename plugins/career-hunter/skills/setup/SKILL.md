@@ -36,9 +36,12 @@ the real gate, so do it thoroughly and stop if a required piece is absent.
    application rows, and fills application forms. All in the user's own Chrome
    session. (The Drive MCP makes the file; there is no Sheets-cell MCP, so the
    in-sheet structure is built in Chrome.)
-5. **Resume file** — ask the user to place their resume PDF in the working folder
-   (or a subfolder) and confirm its path. Record it in config. If they don't have
-   it ready, continue setup and leave a TODO in the summary.
+5. **Resume file(s)** — ask the user to place their resume PDF(s) in the working
+   folder (or subfolders) and confirm each path. Most users have one; some keep
+   several tailored variants (e.g. one leading with streaming/Kafka work, one
+   leading with AI/LLM work) — ask if that's the case. Record the default variant's
+   path in config; record the full variant table in the profile (Step 3). If no
+   resume is ready, continue setup and leave a TODO in the summary.
 
 If any required connector (Gmail, Drive, Calendar) is not connected, tell the user
 exactly which one and how to enable it in their Claude app's connector settings
@@ -61,6 +64,8 @@ user didn't give; leave the field marked `TODO (ask owner)` instead.
    - level (junior / mid / senior / staff / lead) and whether management roles are acceptable,
    - 5–10 key skills/keywords from their background for search queries and form
      keyword fields (ask them to list their real stack — do not guess).
+   - if they have more than one resume file (from Step 1): the tags/keywords that
+     should trigger each one, and which one is the default fallback.
 3. **Location** — fully remote only? Or also onsite/hybrid within a metro area
    (which one, what radius)? Willing to relocate?
 4. **Compensation** — target base, target total comp, and the **auto-skip floor**
@@ -83,9 +88,20 @@ user didn't give; leave the field marked `TODO (ask owner)` instead.
    - **Review before submit**: the apply skill fills everything, then stops and
      asks the user to review and click Submit themselves.
    Record the choice in config as `submission_mode: "auto" | "review"`.
-10. **Caps & cadence** — daily application cap (default 10), per-company cap
+10. **Resume tailoring** — explain the tradeoff: generating a per-job tailored
+    resume (reordering/rewording real content, never inventing anything — see
+    `../apply/references/resume-tailoring.md`) improves fit for strong-match
+    roles but is slower than picking a stored variant, and needs a local
+    docx→PDF tool (LibreOffice or, on macOS, Microsoft Word) — flag as a TODO if
+    neither seems to be available in the environment. Ask which mode:
+    - **Off** (default) — never tailor, only pick among stored variants.
+    - **Top picks** — tailor only the run's best matches, up to a cap (default 3).
+    - **All** — tailor every application (only sensible with a low daily cap).
+    Record as `resume_tailoring_mode: "off" | "top-picks" | "all"` and, if not
+    `off`, `resume_tailoring_cap_per_run` (default 3).
+11. **Caps & cadence** — daily application cap (default 10), per-company cap
     (default 2 per rolling 7 days), which days of the week apply runs are allowed.
-11. **Notifications & calendar** — (a) push notification when an interview invite
+12. **Notifications & calendar** — (a) push notification when an interview invite
     is detected? (default yes); (b) may sync auto-create a Google Calendar event
     on the user's own calendar for each confirmed interview? (default yes; record
     as `create_calendar_events`). Note it only creates events for interviews the
@@ -96,7 +112,10 @@ user didn't give; leave the field marked `TODO (ask owner)` instead.
 Fill `references/profile-template.md` with the interview answers and write it to
 `career-profile.md` in the working folder. Keep the template's section structure
 and its "Never answer / always skip-and-flag" list intact (add any user additions).
-Tell the user this file is theirs to edit by hand any time.
+Fill the Resume variants table with one row per file the user has; if they only
+have one, that row is `default: true` and the tags column can just say "all roles".
+Tell the user this file is theirs to edit by hand any time — adding a new tailored
+resume later is just adding a row to that table.
 
 ## Step 4 — Create the tracker
 
@@ -142,13 +161,18 @@ If scheduling isn't available, tell them the manual invocations: "run the job hu
 
 ## Step 6 — Write config and finish
 
-Write `career-hunter-state/config.json`:
+Write `career-hunter-state/config.json`. `resume_path` here is just the
+default/fallback variant's path for quick reference — the full variant table
+(if there is more than one file) lives in `career-profile.md`, and the apply
+skill reads that for its variant-selection scoring:
 
 ```json
 {
   "spreadsheet_id": "...",
   "spreadsheet_url": "...",
   "resume_path": "...",
+  "resume_tailoring_mode": "off | top-picks | all",
+  "resume_tailoring_cap_per_run": 3,
   "submission_mode": "auto | review",
   "daily_cap": 10,
   "per_company_cap_7d": 2,

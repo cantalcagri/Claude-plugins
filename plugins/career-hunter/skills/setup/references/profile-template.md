@@ -13,7 +13,17 @@ re-read it every run.
 - **Location:** {{CITY}}, {{STATE}} {{ZIP}}, {{COUNTRY}}
 - **LinkedIn:** {{LINKEDIN_URL}}
 - **GitHub / portfolio:** {{PORTFOLIO_URL}}
-- **Resume file:** {{RESUME_PATH}} (relative to this folder)
+
+## Resume variants
+
+The apply skill picks the best-matching variant per job by scoring the JD
+against each row's tags; if nothing scores well it uses `default: true`. One
+row is enough if the owner only has one resume.
+
+| File (relative to this folder) | Use when (tags/keywords) | Default |
+|---|---|---|
+| {{RESUME_PATH}} | {{RESUME_TAGS}} | {{RESUME_IS_DEFAULT}} |
+{{EXTRA_RESUME_VARIANT_ROWS}}
 
 ## Work authorization (verified with owner {{SETUP_DATE}})
 
@@ -87,4 +97,10 @@ Template notes for the setup skill (delete this comment block from the generated
   analyst; for a security engineer: pure GRC, pure red team), plus the
   clearance/citizenship rule when applicable.
 - {{YOE_PER_SKILL_LIST}}: only skills the user explicitly gave years for.
+- {{RESUME_TAGS}} / {{RESUME_IS_DEFAULT}} / {{EXTRA_RESUME_VARIANT_ROWS}}: if the
+  owner only has one resume, set tags to "all roles" and default to "true", leave
+  extra rows empty. If they have multiple tailored resumes (e.g. one leading with
+  streaming/Kafka, one leading with AI/LLM work), add one row per file with the
+  keywords that should trigger it, and mark exactly one row `default: true` as the
+  fallback when no variant scores well.
 -->

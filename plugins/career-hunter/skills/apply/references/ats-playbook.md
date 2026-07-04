@@ -3,6 +3,20 @@
 Field-tested notes per applicant-tracking system. Read before the first apply of
 each run; consult again when a form misbehaves.
 
+## Resume variant selection (do this before every upload)
+
+If the profile's Resume variants table has more than one row: score the JD's
+title + top keywords against each row's "use when" tags, pick the highest match,
+and fall back to the row marked `default: true` when nothing scores well. Log
+which variant was used in the tracker Notes (e.g. "resume: streaming.pdf").
+
+This matters most on **LinkedIn Easy Apply**, where a resume uploaded once stays
+cached and gets silently reused on every later application unless a different
+one is explicitly selected — a strong-fit role can otherwise go out with a
+generic resume just because it was the last one used. Always check which file is
+selected in the resume step, not just that *a* file is attached, and switch it
+if the scored variant differs.
+
 ## Greenhouse (`job-boards.greenhouse.io`, embedded on company sites)
 
 - **MyGreenhouse autofill is the fast path.** If the user has applied via
@@ -38,8 +52,10 @@ each run; consult again when a form misbehaves.
 ## LinkedIn Easy Apply
 
 - Multi-step wizard; the user's LinkedIn profile pre-fills most of it. Resume:
-  LinkedIn keeps previously-uploaded resumes — select the right one rather than
-  re-uploading.
+  LinkedIn keeps previously-uploaded resumes in a list on the Resume step —
+  run the variant selection above, then click the matching stored file rather
+  than re-uploading. Don't accept whichever resume is pre-selected by default;
+  LinkedIn defaults to "last used", not "best fit for this job."
 - Some employers append NDAs or agreements as a final step — that's an unusual
   legal attestation: in `auto` mode, stop and ask the user before accepting.
 - "Responses managed off LinkedIn" postings just link out to the company ATS —
